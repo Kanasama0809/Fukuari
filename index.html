@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>フクアリ建築 進み具合と設計図</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181b);--ink:light-dark(#15191c,#f1f3f2);--sub:light-dark(#50585d,#aeb7ba);--rule:light-dark(#cfd5d7,#394247);--soft:light-dark(#eef1f1,#1f2629);--sky:light-dark(#9fd2ee,#17384d);--hit:#ffe000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3,.dot{font-family:"DotGothic16","Hiragino Sans",monospace;font-weight:400;line-height:1.2;margin:0}
+h1{font-size:clamp(30px,6vw,52px)}h2{font-size:clamp(26px,4.4vw,38px)}h3{font-size:20px}h3+ul{padding-left:1.3em}p{margin:8px 0;max-width:44em}
+.band{padding:clamp(32px,5vw,64px) max(16px,calc((100vw - 1180px)/2))}.sub{color:var(--sub);font-size:14px}
+button,select,input[type=number]{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;padding:4px 12px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--hit);color:#15191c;border-color:#15191c}
+:focus-visible{outline:3px solid #e5562a;outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:#e5562a;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--sky);padding-bottom:0}#top h1{max-width:12em}
+#v3{display:block;width:100%;height:min(58vh,560px);touch-action:pan-y;cursor:grab}
+#wrap{position:relative;margin:0 calc(50% - 50vw)}#load{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#zoom{position:absolute;right:16px;bottom:12px;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:22px}
+#ctl{background:var(--bg);padding-block:16px}
+nav{display:flex;gap:20px;overflow-x:auto;background:#15191c;padding:0 max(16px,calc((100vw - 1180px)/2))}nav a{flex:none;color:#fff;text-decoration:none;padding:12px 0}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}.big b{display:block;font:400 clamp(24px,4vw,40px)/1.15 "DotGothic16",monospace}
+@media(max-width:600px){.big{grid-template-columns:1fr 1fr}}
+</style>
+<header id="top" class="band"><h1><span style="display:inline-block">フクダ電子アリーナを</span><span style="display:inline-block">実寸で建てる</span></h1><p>1ブロック＝1m。横にドラッグで回転、2本指で拡大と上下の角度が変わります。</p>
+<div id="wrap"><canvas id="v3" role="img" aria-label="フクダ電子アリーナのブロック模型"></canvas><div id="load" class="dot">模型を組み立てています</div><div id="zoom"><button id="zi" aria-label="拡大">＋</button><button id="zo" aria-label="縮小">−</button></div></div></header>
+<nav aria-label="目次"><a href="#prog">進み具合</a><a href="#mat">必要ブロック</a><a href="#plan">設計図</a><a href="#step">作る順番</a><a href="#size">寸法の根拠</a></nav>
+<section id="ctl" class="band"><div class="row" id="views"></div>
+<label for="lv">積み上げ <b id="lvt"></b></label><input id="lv" type="range" min="0" max="24" value="24">
+<div class="big" id="big"></div></section>
+
+<style>
+#prog{background:#ffe000;color:#15191c}#prog .sub{color:#4b4300}#prog button,#prog input{background:#fff;color:#15191c;border-color:#15191c}
+#pct{font:400 clamp(56px,16vw,120px)/1 "DotGothic16",monospace}#bar{height:22px;border:2px solid #15191c;background:#fff;margin:8px 0}#bar i{display:block;height:100%;background:#e5562a;width:0}
+#net{border:2px solid #15191c;background:#fff;padding:8px 12px;margin:12px 0}#net:empty{display:none}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}.who input{font:inherit;font-size:16px;min-height:44px;border:2px solid;border-radius:0;padding:4px 12px;width:min(100%,220px)}
+#tasks{list-style:none;padding:0;margin:0}#tasks>li{border-top:2px solid #15191c;padding:12px 0}.th{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.zs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}.zs button{text-align:left;padding:8px 10px;line-height:1.35}.zs small{display:block;font-size:13px}
+#prog .zs button.s1{background:#9fd2ee}#prog .zs button.s2{background:#15191c;color:#fff}
+#log{list-style:none;padding:0;margin:8px 0}#log li{padding:6px 0;border-bottom:1px solid #15191c55;overflow-wrap:anywhere}#log time{font-size:13px;margin-right:8px}
+#memo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#memo input{font:inherit;font-size:16px;min-height:44px;border:2px solid;border-radius:0;padding:4px 12px}
+</style>
+<section id="prog" class="band"><h2>二人の進み具合</h2><div id="pct">0%</div><div id="bar"><i></i></div><p id="left"></p>
+<div id="net" role="status"></div>
+<div class="who"><label for="me">あなたの名前</label><input id="me" maxlength="12" autocomplete="off" placeholder="例：かな"></div>
+<p>場所を押すたびに「まだ → 作業中 → 完成」と変わります。北が上、メインスタンドは西側です。</p><ul id="tasks"></ul>
+<h3 style="margin-top:24px">ひとことメモと記録</h3><form id="memo"><input id="mt" maxlength="100" aria-label="メモ" placeholder="例：石はチェスト2に入れた"><button>書く</button></form><ul id="log"></ul></section>
+
+<style>#mat{background:var(--soft)}#chips{margin:16px 0}
+#list{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:32px}
+#list li{border-bottom:1px solid var(--rule)}#list summary{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}#list summary::-webkit-details-marker{display:none}
+.sw{width:36px;height:36px;border:1px solid #0005;box-shadow:inset -5px -5px 0 #0002,inset 5px 5px 0 #fff3}.sw.half{height:18px}
+#list b{font:400 22px/1.1 "DotGothic16",monospace;text-align:right}#list small{display:block;color:var(--sub);font-size:13px;line-height:1.4}
+.sb{height:8px;background:var(--rule);margin-top:5px}.sb i{display:block;height:100%;background:#e5562a}.ed{padding:0 0 14px}.ed input{width:130px}
+#raw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 32px;margin:12px 0;padding:0;list-style:none}#raw li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:8px 0}
+</style>
+<section id="mat" class="band"><h2>必要なブロック</h2><p>石を中心に選びました。完成済みのピッチは最初から外してあります。ブロック名を押すと、集めた数を二人で記録できます。</p>
+<div class="row" id="chips"></div><p><b id="sum" class="dot"></b></p><ul id="list"></ul>
+<h3>サバイバルで集める元素材</h3><p class="sub">選んだ場所の分。端数は切り上げ。石系のハーフブロックは石切台かクラフト（1個→2枚）で計算。</p><ul id="raw"></ul></section>
+
+<style>#pl{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;margin-top:16px}@media(max-width:860px){#pl{grid-template-columns:minmax(0,1fr)}}
+#c2{display:block;width:100%;height:min(68vh,620px);background:light-dark(#dfe6e8,#0c1012);touch-action:none;cursor:crosshair}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;margin:12px 0}.step button{padding:0}
+#tap{background:#15191c;color:#fff;padding:14px}#tap b{color:var(--hit)}#run{overflow-wrap:anywhere;font-size:15px;max-height:170px;overflow:auto;margin-top:8px}
+#lay{padding:0;margin:8px 0;list-style:none}#lay li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--rule)}#lay i{width:18px;height:18px;border:1px solid #0005}
+.xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.xyz input{width:100%}</style>
+<section id="plan" class="band"><h2>設計図</h2><p>1マス＝1ブロック、太線は10ブロックごと。マスをタップすると、座標とその列の並びが出ます。</p>
+<div class="row" id="modes"></div><div class="step"><button id="pv" aria-label="前へ">◀</button><div><b id="pt" class="dot"></b><input id="ps" type="range" aria-label="段または断面の位置"></div><button id="nx" aria-label="次へ">▶</button></div>
+<div id="pl"><div><canvas id="c2"></canvas><div class="row" style="margin-top:8px"><button id="p1">＋ 拡大</button><button id="p2">− 縮小</button><button id="p3">全体</button><button id="rest" aria-pressed="false">残りだけ表示</button></div></div>
+<div><div id="tap"><div id="ti">マスをタップしてください。</div><div id="run"></div></div>
+<h3 style="margin-top:20px">この面のブロック</h3><ul id="lay"></ul>
+<h3 style="margin-top:20px">自分のワールド座標</h3><p class="sub">センターサークル中心の地面の座標を入れると、全部その座標で表示します。東がX＋、南がZ＋。</p>
+<div class="xyz"><label for="ox">X<input id="ox" type="number" value="0"></label><label for="oy">Y<input id="oy" type="number" value="64"></label><label for="oz">Z<input id="oz" type="number" value="0"></label></div></div></div></section>
+
+<style>#step{background:light-dark(#ffe000,#4a4200)}#steps{padding:0;margin:20px 0 0;list-style:none}#steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:2px solid var(--ink)}#steps p{grid-column:1/-1;margin:0}#steps b{font:400 20px "DotGothic16",monospace}</style>
+<section id="step" class="band"><h2>作る順番</h2><p>真ん中から外へ、下から上へ。左右はほぼ対称なので、4分の1を作って写すと早いです。</p><ol id="steps"></ol></section>
+
+<style>table{border-collapse:collapse;width:100%;margin-top:16px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{font-size:14px;color:var(--sub)}
+td:last-child{font-size:14px}.k{display:inline-block;padding:0 8px;background:#15191c;color:#fff;font-size:13px}.k.e{background:#e5562a;color:#15191c}.k.m{background:#9fd2ee;color:#15191c}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:2px 0 2px 5.5em;position:relative}.stack td::before{content:attr(data-l);position:absolute;left:0;color:var(--sub);font-size:13px}.stack td:first-child{padding-left:0;font-weight:700}.stack td:first-child::before{display:none}}
+#size a{color:inherit}footer{background:#15191c;color:#dfe5e6;font-size:14px}</style>
+<section id="size" class="band"><h2>寸法の根拠</h2><p>公式に見つかった数字はそのまま、公表されていない部分は地図・航空写真・現地写真から決めています。<b>高さの図面は公開資料で見つからず、写真の比率からの推定です。</b></p>
+<table class="stack"><thead><tr><th>場所</th><th>実物</th><th>この設計図</th><th>根拠</th></tr></thead><tbody id="dim"></tbody></table>
+<h3 style="margin-top:28px">実物と違うところ</h3><ul><li>実物のピッチは真北から約11.6度傾いています。作りやすいように真っすぐにしました。</li><li>1階の部屋割り（更衣室・会議室・駐車場）、2階の売店とトイレは、図面がないので入れていません。中は空けてあります。</li><li>四隅は平均した形です。上段への階段、照明、個室、エレベーターの位置と数は目安です。</li><li>白線は実物より太い1ブロック、座席は1ブロック2席、階段は0.5m刻みです。</li><li>ゴール裏のオレンジと黒の混ざり方は、写真の雰囲気に寄せた並びです。</li></ul>
+<h3>参考にした資料</h3><ul id="src"></ul></section>
+<footer class="band">個人が作った非公式の設計図です。Mojang、Microsoft、千葉市、フクダ電子、ジェフユナイテッドとは関係ありません。屋根の輪郭：© OpenStreetMap contributors (ODbL)。</footer>
+<script src="model.js"></script>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{const $=i=>document.getElementById(i),D=MODEL,{mat,shp,part,M,P,X0,Z0,NX,NY,NZ,id}=D,fmt=n=>n.toLocaleString('ja-JP');
+const store={get(k){try{return JSON.parse(localStorage.getItem('fukuari-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('fukuari-'+k,JSON.stringify(v))}catch(e){}}};
+// ---- 集計
+const cnt=P.map(()=>new Uint32Array(M.length)),zc=P.map(()=>[0,0,0,0]);
+const quad=i=>{const c=(i/NY)|0;return(((c/NX)|0)+Z0>=0?2:0)+(c%NX+X0>=0?1:0)};
+for(let i=0;i<mat.length;i++)if(mat[i]){const k=shp[i]===2?2:1;cnt[part[i]][mat[i]]+=k;zc[part[i]][quad(i)]+=k}
+// ---- 共有データ。ピッチは記録がなくても完成扱い
+const T={},K={};let LOG=[],onlyRest=false,refresh3=()=>{};
+const stat=(p,q)=>{const t=T[p+'_'+q];return t?t.s:p===1?2:0},isDone=i=>stat(part[i],quad(i))===2;
+const need=M.map((_,m)=>P.reduce((a,_,p)=>a+(p>1?cnt[p][m]:0),0));
+const partSum=p=>cnt[p].reduce((a,b)=>a+b,0),ALL=P.map((_,i)=>i).slice(1);
+let on=new Set(ALL.filter(p=>p!==1));
+const tot=()=>M.map((_,m)=>ALL.reduce((a,p)=>a+(on.has(p)?cnt[p][m]:0),0));
+const st=n=>n<64?n+'個':Math.floor(n/64)+'スタック'+(n%64?'＋'+n%64:'');
+const chest=n=>Math.ceil(n/3456);
+const grand=ALL.reduce((a,p)=>a+partSum(p),0),S=D.info.size;
+$('big').innerHTML=[[fmt(grand),'全部のブロック'],[S[0]+'×'+S[1],'幅×長さ（外階段こみ）'],[S[2]+'m','地面からの高さ'],['約'+chest(grand)+'個','満杯のラージチェスト']].map(a=>`<div><b>${a[0]}</b>${a[1]}</div>`).join('');
+const chips=()=>{$('chips').innerHTML=`<button id="cAll">${on.size===ALL.length?'全部はずす':'全部えらぶ'}</button>`+ALL.map(p=>`<button data-p="${p}" aria-pressed="${on.has(p)}">${P[p]}</button>`).join('')};
+const mats=()=>{const t=tot(),n=t.reduce((a,b)=>a+b,0);
+ $('sum').textContent=`合計 ${fmt(n)}個（ラージチェスト約${chest(n)}個分）`;
+ $('list').innerHTML=M.map((m,i)=>[m,i,t[i]]).slice(1).filter(a=>a[2]).sort((a,b)=>b[2]-a[2]).map(([m,i,c])=>`<li><details><summary><span class="sw${/ハーフ/.test(m[0])?' half':''}" style="background:${m[1]}"></span><span>${m[0]}<small>${ALL.filter(p=>on.has(p)&&cnt[p][i]).map(p=>P[p]).join('・')}</small></span><b>${fmt(c)}<small>${st(c)}</small></b></summary><div class="ed row" data-m="${i}"><button data-a="64">＋1スタック</button><button data-a="1728">＋1チェスト</button><button data-a="-64">−1スタック</button><label for="k${i}">集めた合計 <input type="number" id="k${i}" min="0" inputmode="numeric"></label></div></details><small id="kt${i}"></small><div class="sb"><i id="kb${i}"></i></div></li>`).join('');stock();
+ const g=s=>M.reduce((a,m,i)=>a+(m&&m[0]===s?t[i]:0),0),c=Math.ceil,dye={};let sand=0,grav=0;
+ for(const k of['白色','緑色','黒色','空色']){const n=c(g(k+'のコンクリート')/8);dye[k]=n;sand+=n*4;grav+=n*4}
+ for(const k of['白色','薄灰色']){const n=c(g(k+'のステンドグラス')/8);dye[k]=(dye[k]||0)+n;sand+=n*8}
+ const one=g('石')+c(g('石のハーフブロック')/2)+g('石レンガ')+g('石レンガの塀'),two=g('滑らかな石');
+ const raw=[['丸石',one+two],['石炭（石を焼く分）',c((one+two*2)/8)],['砂',sand],['砂利',grav],...Object.entries(dye).map(([k,v])=>[k+'の染料',v]),['ダークオークの原木',c(g('ダークオークのハーフブロック')/8)],['アカシアの原木',c(g('アカシアのハーフブロック')/8)],['磨かれたブラックストーン',c(g('磨かれたブラックストーンのハーフブロック')/2)],['草ブロック（シルクタッチで採取）',g('草ブロック')],['苔ブロック',g('苔ブロック')],['鉄インゴット',c(g('鉄格子')/16)*6],['プリズマリンの欠片',g('シーランタン')*4],['プリズマリンクリスタル',g('シーランタン')*5],['シラカバの原木',c(c(g('シラカバのフェンス')/3)*5/4)]];
+ $('raw').innerHTML=raw.filter(r=>r[1]).map(r=>`<li><span>${r[0]}</span><span>${fmt(r[1])}</span></li>`).join('')};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cAll')on=new Set(on.size===ALL.length?[]:ALL);else{const p=+b.dataset.p;on.has(p)?on.delete(p):on.add(p)}const f=b.dataset.p;chips();mats();($('chips').querySelector(f?`[data-p="${f}"]`:'#cAll')).focus()};
+function stock(){for(let i=1;i<M.length;i++){const e=$('kt'+i);if(!e)continue;const n=K[i]||0,a=need[i]||cnt[1][i];e.textContent=n?`集めた ${fmt(n)} / 全体 ${fmt(a)}${n>=a?'　そろった！':''}`:'まだ集めていません';$('kb'+i).style.width=Math.min(100,n/a*100)+'%';const k=$('k'+i);if(document.activeElement!==k)k.value=n}}
+$('list').onclick=e=>{const a=e.target.dataset.a;if(a)addStock(+e.target.closest('.ed').dataset.m,v=>Math.max(0,(v||0)+ +a))};
+$('list').onchange=e=>{const v=Math.max(0,Math.floor(+e.target.value||0));addStock(+e.target.closest('.ed').dataset.m,()=>v)};
+// ---- 進み具合
+const QN=['北西','北東','南西','南東'],SN=['まだ','作業中','完成'],order=[1,2,3,4,6,5,10,7,8,9,11,12];
+const when=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+$('tasks').innerHTML=order.map(p=>`<li><div class="th"><h3>${P[p]}</h3><span id="tp${p}"></span></div><div class="zs">${QN.map((n,q)=>zc[p][q]?`<button data-p="${p}" data-q="${q}"></button>`:'').join('')}</div></li>`).join('');
+const zb=[...$('tasks').querySelectorAll('button')];
+function board(){let ok=0,all=0;const per={};for(const b of zb){const p=+b.dataset.p,q=+b.dataset.q,s=stat(p,q),t=T[p+'_'+q],n=zc[p][q];all+=n;per[p]=per[p]||[0,0];per[p][1]+=n;if(s===2){ok+=n;per[p][0]+=n}
+  b.className='s'+s;b.textContent=`${QN[q]}：${SN[s]}`;const m=document.createElement('small');m.textContent=t&&t.by&&s?`${t.by}　${when(t.at)}`:`${fmt(n)}個`;b.append(m)}
+ for(const p in per)$('tp'+p).textContent=Math.floor(per[p][0]/per[p][1]*100)+'%';
+ const v=Math.floor(ok/all*1000)/10;$('pct').textContent=v+'%';$('bar').firstChild.style.width=v+'%';$('left').textContent=`${fmt(ok)}個ぶん完成。残り${fmt(all-ok)}個。`}
+function logs(){$('log').replaceChildren(...LOG.slice().sort((a,b)=>b.at-a.at).slice(0,20).map(l=>{const li=document.createElement('li'),t=document.createElement('time');t.textContent=when(l.at);li.append(t,`${l.by||'？'}：${l.t}`);return li}))}
+const net=t=>$('net').textContent=t;
+$('me').value=store.get('me')||'';$('me').onchange=()=>store.set('me',$('me').value.trim());
+const me=()=>{const n=$('me').value.trim();if(!n){net('先に名前を入れてください。');$('me').focus();return null}store.set('me',n);if($('net').textContent.startsWith('先に'))net('');return n};
+// ---- 保存先: Firebase。使えないときは書きこみを止める
+let ref=null;const fail=e=>net('保存できませんでした（'+(e&&(e.code||e.message)||'不明')+'）。電波とデータベースのルールを確認してください。');
+const ready=()=>{if(ref)return true;net('まだ共有につながっていないので、記録できません。');return false};
+const say=(by,t)=>ref.child('log').push({by,t,at:Date.now()}).catch(fail);
+$('tasks').onclick=e=>{const b=e.target.closest('button');if(!b||!ready())return;const by=me();if(!by)return;const p=+b.dataset.p,q=+b.dataset.q,s=(stat(p,q)+1)%3;
+ ref.child(`tasks/${p}_${q}`).set({s,by,at:Date.now()}).then(()=>say(by,`${P[p]}（${QN[q]}）を「${SN[s]}」にした`)).catch(fail)};
+function addStock(m,f){if(!ready()){stock();return}ref.child('stock/m'+m).transaction(f).catch(fail)}
+$('memo').onsubmit=e=>{e.preventDefault();const t=$('mt').value.trim();if(!t||!ready())return;const by=me();if(!by)return;ref.child('log').push({by,t,at:Date.now()}).then(()=>$('mt').value='').catch(fail)};
+const sync=()=>{net('共有データにつないでいます。');
+ if(!window.firebase||!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey){net('共有の設定がまだです。config.js にFirebaseの設定を入れてください。');return}
+ let got=0;const tm=setTimeout(()=>{if(got<3)net('つながるのに時間がかかっています。電波を確認して、ページを開き直してください。')},12000);
+ try{firebase.initializeApp(FIREBASE_CONFIG);firebase.auth().signInAnonymously().then(()=>{const r=firebase.database().ref(SHARE_PATH);const first={};
+  const sub=(q,k,f)=>q.on('value',s=>{f(s.val()||{});if(!first[k]){first[k]=1;if(++got===3){ref=r;clearTimeout(tm);net('')}}},e=>{clearTimeout(tm);net('共有データを読めませんでした（'+(e.code||e.message)+'）。Firebaseのルールを確認してください。')});
+  sub(r.child('tasks'),'t',v=>{for(const k in T)delete T[k];for(const k in v)if(v[k]&&[0,1,2].includes(v[k].s))T[k]=v[k];board();if(onlyRest)paint();refresh3()});
+  sub(r.child('stock'),'s',v=>{for(const k in K)delete K[k];for(const k in v)K[k.slice(1)]=+v[k]||0;stock()});
+  sub(r.child('log').limitToLast(20),'l',v=>{LOG=Object.values(v).filter(l=>l&&l.at);logs()})}).catch(e=>{clearTimeout(tm);net('ログインできませんでした（'+(e.code||e.message)+'）。Firebaseで匿名ログインを有効にしてください。')})}catch(e){clearTimeout(tm);fail(e)}};
+chips();mats();board();setTimeout(sync,0);
+// ---- 手順
+const how=[[1,'完成済み。この設計図は芝74×111、線の内側68×105が前提です。敷いた大きさが違うときは、スタンドを始める前に合わせてください。'],[2,'芝の外からスタンド最前列まで。バック中央は約15m、四隅は約8mの幅。'],[3,'外周の形がここで決まります。設計図の0段目どおりに。サバイバルなら後回しでも大丈夫。'],[4,'デッキを支える柱は60本ずつ3列。四隅は選手や車が通る入口として空けます。'],[6,'最前列は床から1.5m。1列ごとに0.5mずつ、12列で7mまで上げます。'],[5,'床から7mに一周ぐるっと。外側に鉄格子の手すり。'],[10,'先に柱だけ立てて、V字のブレースは屋根ができてから。柱通り1か所につき2本、屋根の先へ開くように伸ばします。'],[7,'床から10.5mで始めて15.5mまで。メイン（西）の中央だけ6列です。'],[8,'メインの上段うしろ。ガラスの部屋を2層。'],[9,'山と谷を60回くり返す折れ板。先に山の線、次に柱の上の谷の線、最後に間を埋めます。南のゴール裏だけ光を通すガラス。'],[11,'8か所。どれも角に向かって下ります。'],[12,'大型ビジョンは南のゴール裏上段に13×8。最後に照明、ゴール、ベンチ、看板。']];
+$('steps').innerHTML=how.map(h=>`<li><h3>${P[h[0]]}</h3><b>${fmt(partSum(h[0]))}個</b><p>${h[1]}</p></li>`).join('');
+// ---- 寸法
+const kd={o:['公開資料',''],m:['地図で計測','m'],e:['写真から推定','e']};
+$('dim').innerHTML=[['ピッチ','105×68m','105×68','o'],['芝の範囲','111×74m','111×74','o'],['ピッチとスタンドの間','最短約8m（コーナー付近）、最大約15m（バック中央）',`最短約${D.info.corner.toFixed(0)}、バック中央約15`,'o'],['座席','約18,500席',`1ブロック2席で約${fmt(Math.round(D.info.seats/100)*100)}席`,'o'],['施設面積','16,036.82㎡',`${fmt(D.info.area)}（ピッチ側を除く、外階段こみ）`,'o'],['列の数','下段1〜12列、上段は24列まで。メイン中央は19列まで','下段12＋上段11、メイン中央は上段6（13列目は通路扱い）','o'],['大型ビジョン','13.4×8.35m','13×8','o'],['階数','地上4階','1階・2階デッキ・上段・メイン個室','o'],['屋根の外形','約191×155m','191×155','m'],['屋根の穴','約141×105m','141×105','m'],['屋根の折れ板','約60山','60山','m'],['2階デッキの高さ','公表値なし','7m','e'],['最上段の高さ','公表値なし','15.5m','e'],['屋根の高さ','公表値なし','外側の先で約21m、内側で約23m','e'],['座席1列の奥行きと段差','公表値なし','奥行き1m、段差0.5m','e']].map(r=>`<tr><td data-l="場所">${r[0]}</td><td data-l="実物">${r[1]}</td><td data-l="設計図">${r[2]}</td><td data-l="根拠"><span class="k ${kd[r[3]][1]}">${kd[r[3]][0]}</span></td></tr>`).join('');
+$('src').innerHTML=[['千葉市蘇我スポーツ公園 施設概要（座席数・屋根）','https://sogasportspark.com/pages/74/'],['岩崎電気 施設報告（面積・芝・ビジョン）','https://www.iwasaki.co.jp/tech-rep/facility/19/'],['清水建設 実績（構造・階数）','https://www.shimz.co.jp/works/jp_lei_200509_Fukuda.html'],['Wikipedia（ピッチ・スタンドとの距離・南側の屋根）','https://ja.wikipedia.org/wiki/フクダ電子アリーナ'],['現地観戦情報（列の数）','https://nationalstadium-tours.com/?area=308'],['国土地理院 航空写真（折れ板・外階段）','https://maps.gsi.go.jp/#18/35.577550/140.122880/&base=ort&ls=ort'],['OpenStreetMap（屋根の輪郭）','https://www.openstreetmap.org/relation/2146987'],['さかとり（外観・客席の写真）','https://sakatori.com/stadium-guide/chiba-stadium/']].map(a=>`<li><a href="${encodeURI(a[1])}">${a[0]}</a></li>`).join('');
+// ---- 2D設計図
+const c2=$('c2'),g=c2.getContext('2d'),mode={top:{n:'上から',max:NY-3,v:7},ew:{n:'東西の断面',max:NZ-1,v:-Z0+5},ns:{n:'南北の断面',max:NX-1,v:-X0+20}};
+let md='top',cam=null,sel=null;const off=document.createElement('canvas');
+const dims=()=>md==='top'?[NX,NZ]:md==='ew'?[NX,NY]:[NZ,NY];
+const idx=(a,b)=>{const v=mode[md].v;return md==='top'?(b*NX+a)*NY+v:md==='ew'?(v*NX+a)*NY+NY-1-b:(a*NX+v)*NY+NY-1-b};
+const O=()=>[+$('ox').value||0,+$('oy').value||0,+$('oz').value||0];
+const real=(a,b)=>{const v=mode[md].v,o=O();const q=md==='top'?[a+X0,v,b+Z0]:md==='ew'?[a+X0,NY-1-b,v+Z0]:[v+X0,NY-1-b,a+Z0];return[q[0]+o[0],q[1]+o[1],q[2]+o[2]]};
+const shape=i=>shp[i]===1?'（下半分に1枚）':shp[i]===2?'（2枚重ね）':'';
+function paint(){const[w,h]=dims();off.width=w;off.height=h;const x=off.getContext('2d'),im=x.createImageData(w,h),k={};
+ for(let b=0;b<h;b++)for(let a=0;a<w;a++){const i=idx(a,b),m=mat[i];if(!m||onlyRest&&isDone(i))continue;k[m]=(k[m]||0)+(shp[i]===2?2:1);const c=parseInt(M[m][1].slice(1),16),q=(b*w+a)*4,f=shp[i]===1?1.12:1;im.data[q]=(c>>16)*f;im.data[q+1]=(c>>8&255)*f;im.data[q+2]=(c&255)*f;im.data[q+3]=255}
+ x.putImageData(im,0,0);
+ $('lay').innerHTML=Object.entries(k).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<li><i style="background:${M[m][1]}"></i><span>${M[m][0]}</span><span>${fmt(n)}</span></li>`).join('')||'<li><span></span><span>ブロックなし</span></li>';
+ const o=O(),v=mode[md].v;$('pt').textContent=md==='top'?`${v}段目（Y=${v+o[1]}）${v===0?' 地面':''}`:md==='ew'?`Z=${v+Z0+o[2]} で切った面`:`X=${v+X0+o[0]} で切った面`;
+ $('ps').max=mode[md].max;$('ps').value=v;draw()}
+function fit(){const[w,h]=dims(),W=c2.clientWidth,H=c2.clientHeight;const box=md==='top'?[2,1,w-4,h-2]:md==='ew'?[0,0,84,h]:[0,0,100,h];const s=Math.min(W/box[2],H/box[3]);cam={s,x:W/2-(box[0]+box[2]/2)*s,y:H/2-(box[1]+box[3]/2)*s}}
+function draw(){const r=Math.min(devicePixelRatio||1,2),W=c2.clientWidth,H=c2.clientHeight;if(!W)return;if(c2.width!==Math.round(W*r)){c2.width=Math.round(W*r);c2.height=Math.round(H*r)}if(!cam)fit();const[w,h]=dims(),{s,x,y}=cam;
+ g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;g.drawImage(off,x,y,w*s,h*s);
+ const dk=matchMedia('(prefers-color-scheme:dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark',ln=dk?'255,255,255':'0,0,0';
+ const zeroA=md==='ns'?-Z0:-X0,zeroB=md==='top'?-Z0:NY;
+ const lines=(st,al)=>{g.strokeStyle=`rgba(${ln},${al})`;g.lineWidth=1;g.beginPath();for(let a=((zeroA%st)+st)%st;a<=w;a+=st){const p=Math.round(x+a*s)+.5;if(p<0||p>W)continue;g.moveTo(p,Math.max(0,y));g.lineTo(p,Math.min(H,y+h*s))}for(let b=((zeroB%st)+st)%st;b<=h;b+=st){const p=Math.round(y+b*s)+.5;if(p<0||p>H)continue;g.moveTo(Math.max(0,x),p);g.lineTo(Math.min(W,x+w*s),p)}g.stroke()};
+ if(s>=7)lines(1,.16);lines(10,.38);
+ const o=O();g.font='13px sans-serif';g.textBaseline='top';const tag=(t,p,q)=>{const tw=g.measureText(t).width;g.fillStyle=dk?'#0c1012dd':'#ffffffdd';g.fillRect(p,q,tw+4,16);g.fillStyle=dk?'#fff':'#15191c';g.fillText(t,p+2,q+2)};
+ const st=s*10<44?(s*20<44?50:20):10;for(let a=((zeroA%st)+st)%st;a<=w;a+=st){const p=x+a*s;if(p>30&&p<W-30)tag(String(a-zeroA+(md==='ns'?o[2]:o[0])),p+2,2)}
+ for(let b=((zeroB%st)+st)%st;b<=h;b+=st){const p=y+b*s;if(p>20&&p<H-16)tag(String(md==='top'?b-zeroB+o[2]:zeroB-b+o[1]),2,p+2)}
+ if(sel){g.strokeStyle='#e5562a';g.lineWidth=3;g.strokeRect(x+sel[0]*s-1,y+sel[1]*s-1,Math.max(s,4)+2,Math.max(s,4)+2);g.lineWidth=1;g.beginPath();g.moveTo(0,y+(sel[1]+.5)*s);g.lineTo(W,y+(sel[1]+.5)*s);g.stroke()}}
+function tapInfo(){if(!sel){$('ti').textContent='マスをタップしてください。';$('run').textContent='';return}const[a,b]=sel,i=idx(a,b),q=real(a,b),[w]=dims();$('ti').innerHTML=`X=${q[0]}　Y=${q[1]}　Z=${q[2]}<br><b>${mat[i]?M[mat[i]][0]+shape(i):'何も置かない'}</b>`;
+ const r=[];for(let k=0;k<w;k++){const j=idx(k,b),n=mat[j]?M[mat[j]][0]+shape(j):'空き';const l=r[r.length-1];l&&l[0]===n?l[1]++:r.push([n,1])}while(r.length&&r[r.length-1][0]==='空き')r.pop();const lead=r[0]&&r[0][0]==='空き'?r.shift()[1]:0;
+ $('run').textContent=r.length?`この列（${md==='ns'?'北→南':'西→東'}、${md==='ns'?'Z':'X'}=${(md==='ns'?real(lead,b)[2]:real(lead,b)[0])}から）：`+r.map(e=>e[0]+'×'+e[1]).join(' → '):'この列は空きです。'}
+const zoomAt=(f,px,py)=>{const s=Math.max(.8,Math.min(40,cam.s*f)),k=s/cam.s;cam.x=px-(px-cam.x)*k;cam.y=py-(py-cam.y)*k;cam.s=s;draw()};
+const pts=new Map;let mv=0;
+c2.onpointerdown=e=>{c2.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===1)mv=0};
+c2.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const n=[e.offsetX,e.offsetY];if(pts.size===1){cam.x+=n[0]-p[0];cam.y+=n[1]-p[1];mv+=Math.hypot(n[0]-p[0],n[1]-p[1]);pts.set(e.pointerId,n);draw()}else{const q=[...pts].find(a=>a[0]!==e.pointerId)[1],d0=Math.hypot(p[0]-q[0],p[1]-q[1]),d1=Math.hypot(n[0]-q[0],n[1]-q[1]);mv=99;pts.set(e.pointerId,n);cam.x+=(n[0]-p[0])/2;cam.y+=(n[1]-p[1])/2;if(d0>5)zoomAt(d1/d0,(n[0]+q[0])/2,(n[1]+q[1])/2)}};
+c2.onpointerup=e=>{if(pts.size===1&&mv<8){const[w,h]=dims(),a=Math.floor((e.offsetX-cam.x)/cam.s),b=Math.floor((e.offsetY-cam.y)/cam.s);sel=a>=0&&b>=0&&a<w&&b<h?[a,b]:null;tapInfo();draw()}pts.delete(e.pointerId)};c2.onpointercancel=e=>pts.delete(e.pointerId);
+c2.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:.87,e.offsetX,e.offsetY)},{passive:false});
+const mid=f=>zoomAt(f,c2.clientWidth/2,c2.clientHeight/2);$('p1').onclick=()=>mid(1.6);$('p2').onclick=()=>mid(.625);$('p3').onclick=()=>{fit();draw()};$('rest').onclick=()=>{onlyRest=!onlyRest;$('rest').setAttribute('aria-pressed',onlyRest);paint()};
+const modes=()=>$('modes').innerHTML=Object.entries(mode).map(([k,m])=>`<button data-k="${k}" aria-pressed="${k===md}">${m.n}</button>`).join('');
+$('modes').onclick=e=>{const k=e.target.dataset.k;if(!k)return;md=k;cam=sel=null;modes();$('modes').querySelector(`[data-k=${k}]`).focus();paint();tapInfo()};
+const go=v=>{mode[md].v=Math.max(0,Math.min(mode[md].max,v));paint();tapInfo()};$('ps').oninput=e=>go(+e.target.value);$('pv').onclick=()=>go(mode[md].v-1);$('nx').onclick=()=>go(mode[md].v+1);
+const so=store.get('origin');if(so)['ox','oy','oz'].forEach((k,i)=>$(k).value=so[i]);['ox','oy','oz'].forEach(k=>$(k).oninput=()=>{store.set('origin',O());paint();tapInfo()});
+modes();paint();new ResizeObserver(()=>{cam=null;draw()}).observe(c2);new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// ---- 3D
+const start=()=>{const cv=$('v3');let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('load').textContent='この端末では3Dを表示できません。下の設計図は使えます。';return}
+ R.setPixelRatio(Math.min(devicePixelRatio||1,2));const sc=new THREE.Scene,cm=new THREE.PerspectiveCamera(38,1,1,1500);let mesh,yaw=.75,pit=.52,dist=1,L=24,cut=false,noRoof=false,now=false,q=false;
+ const col=M.map(m=>m?[1,3,5].map(k=>parseInt(m[1].substr(k,2),16)/255):0),glass=new Set([12,17]);
+ const F=[[1,0,0,.8],[-1,0,0,.72],[0,1,0,1.04],[0,-1,0,.5],[0,0,1,.9],[0,0,-1,.64]];
+ const V=[[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]]];
+ const vis=(x,y,z)=>{if(x<0||z<0||y<0||x>=NX||z>=NZ||y>L)return 0;const i=(z*NX+x)*NY+y;if(!mat[i]||now&&!isDone(i)||noRoof&&(part[i]===9||mat[i]===15)||cut&&z+Z0>4)return 0;return i+1};
+ function build(){const p=[],c=[],ix=[];let n=0;
+  for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++)for(let y=0;y<=L;y++){const j=vis(x,y,z);if(!j)continue;const i=j-1,m=mat[i],s=shp[i],k=col[m],r=.95+.1*(((x*73856093^y*19349663^z*83492791)>>>3)%16)/16,a=s===3?.32:0,h=s===1?.5:1;
+   for(let f=0;f<6;f++){const d=F[f],o=vis(x+d[0],y+d[1],z+d[2]);if(o&&!a){const t=shp[o-1];if((t===0||t===2)&&!(glass.has(mat[o-1])&&!glass.has(m))&&!(f===2&&h<1))continue;if(t===1&&(s===1&&f!==2&&f!==3))continue}
+    if(f===3&&y===0)continue;const b=d[3]*r*(part[i]===9?1-D.dep[z*NX+x]*.011:1);for(const v of V[f]){p.push(x+X0+(a?a+v[0]*(1-2*a):v[0]),y+v[1]*h,z+Z0-.5+(a?a+v[2]*(1-2*a):v[2]));c.push(k[0]*b*255,k[1]*b*255,k[2]*b*255)}ix.push(n,n+1,n+2,n,n+2,n+3);n+=4}}
+  if(mesh){sc.remove(mesh);mesh.geometry.dispose()}const G=new THREE.BufferGeometry;G.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));G.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(c.map(v=>v>255?255:v)),3,true));G.setIndex(new THREE.BufferAttribute(new Uint32Array(ix),1));mesh=new THREE.Mesh(G,mat3);sc.add(mesh);ask()}
+ const mat3=new THREE.MeshBasicMaterial({vertexColors:true});
+ const ask=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cm.aspect=w/h;const d=dist*Math.max(300,345/cm.aspect);cm.position.set(Math.sin(yaw)*Math.cos(pit)*d,Math.sin(pit)*d+6,Math.cos(yaw)*Math.cos(pit)*d);cm.lookAt(0,6,0);cm.updateProjectionMatrix();R.render(sc,cm)})}};
+ const cl=()=>{pit=Math.max(.06,Math.min(1.55,pit));dist=Math.max(.2,Math.min(1.6,dist));ask()};
+ const pp=new Map;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pp.set(e.pointerId,[e.clientX,e.clientY])};
+ cv.onpointermove=e=>{const a=pp.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];if(pp.size===1){yaw-=(b[0]-a[0])*.008;if(e.pointerType==='mouse')pit+=(b[1]-a[1])*.006}else{const o=[...pp].find(v=>v[0]!==e.pointerId)[1],d0=Math.hypot(a[0]-o[0],a[1]-o[1]),d1=Math.hypot(b[0]-o[0],b[1]-o[1]);if(d1>5)dist*=d0/d1;pit+=(b[1]-a[1])*.004}pp.set(e.pointerId,b);cl()};
+ cv.onpointerup=cv.onpointercancel=e=>pp.delete(e.pointerId);cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();dist*=e.deltaY>0?1.08:.93;cl()},{passive:false});
+ $('zi').onclick=()=>{dist*=.8;cl()};$('zo').onclick=()=>{dist*=1.25;cl()};
+ const vs=[['全体',.75,.52,1,0,0],['屋根なし',.75,.75,1,1,0],['断面',.02,.22,.75,0,1],['真上',0,1.55,1,0,0],['外から',.95,.1,.72,0,0],['今の進み',.75,.75,1,0,0]];let cur=0;
+ const vb=()=>$('views').innerHTML=vs.map((v,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">${v[0]}</button>`).join('');
+ $('views').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;cur=+i;[,yaw,pit,dist]=vs[i];noRoof=!!vs[i][4];cut=!!vs[i][5];now=i==5;vb();$('views').children[i].focus();build()};
+ let tm;const lt=()=>$('lvt').textContent=L===24?'完成':L===0?'地面だけ':`${L}段目まで`;$('lv').oninput=e=>{L=+e.target.value;lt();clearTimeout(tm);tm=setTimeout(build,60)};
+ refresh3=()=>{if(now){clearTimeout(tm);tm=setTimeout(build,60)}};vb();lt();build();$('load').remove();new ResizeObserver(ask).observe(cv)};
+if(window.THREE)requestAnimationFrame(()=>setTimeout(start,30));else $('load').textContent='3Dを読み込めませんでした。下の設計図は使えます。';}
+</script>
+</body></html>

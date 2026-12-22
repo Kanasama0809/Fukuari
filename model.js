@@ -1,0 +1,174 @@
+// フクアリ 1ブロック=1m モデル。x+ = 東, z+ = 南, y = 地面から
+const MODEL = (() => {
+// OpenStreetMapの屋根輪郭を長軸で真っすぐに直し、四隅を平均した半径(m)。0°=東西方向, 90°=南北方向, 5°刻み
+const RO=[77.3, 77.5, 78.2, 79.4, 80.8, 82.9, 85.3, 88.3, 91.8, 95.1, 97.6, 99.2, 100.0, 99.7, 98.6, 97.1, 96.2, 95.4, 95.3], RI=[52.3, 52.4, 52.9, 53.8, 55.0, 56.4, 58.4, 60.8, 63.6, 67.1, 70.8, 73.6, 74.9, 74.7, 73.1, 72.0, 71.0, 70.4, 70.3];
+const X0=-86,Z0=-104,NX=172,NY=27,NZ=209;
+const M=[null,
+ ['草ブロック','#6fa046'],['苔ブロック','#597a2c'],['白色のコンクリート','#e6eaeb'],['緑色のコンクリート','#4f6430'],
+ ['石','#828282'],['滑らかな石','#a6a6a6'],['石のハーフブロック','#949494'],
+ ['ダークオークのハーフブロック','#4b3119'],['磨かれたブラックストーンのハーフブロック','#38343e'],['アカシアのハーフブロック','#c4682f'],
+ ['石レンガ','#6b6a6b'],['白色のステンドグラス','#dfeef2'],['石レンガの塀','#8a898a'],['鉄格子','#74797a'],
+ ['シーランタン','#d5efe6'],['黒色のコンクリート','#14161b'],['薄灰色のステンドグラス','#9fb1b5'],['シラカバのフェンス','#efe3b4'],
+ ['空色のコンクリート','#2f93cc'],['安山岩','#87888a']];
+const P=[null,'ピッチ','ピッチ周り','1階の床','1階の柱と壁','2階デッキ','下段スタンド','上段スタンド','メインの個室','屋根','柱とブレース','外階段','設備'];
+const mat=new Uint8Array(NX*NY*NZ), shp=new Uint8Array(NX*NY*NZ), part=new Uint8Array(NX*NY*NZ);
+const dep=new Uint8Array(NX*NZ); // 屋根の谷の深さ(3D表示の陰影用)
+const id=(x,y,z)=>((z-Z0)*NX+(x-X0))*NY+y;
+const set=(x,y,z,m,p,s=0)=>{const i=id(x,y,z);mat[i]=m;part[i]=p;shp[i]=s};
+const has=(x,y,z)=>mat[id(x,y,z)];
+const clr=(x,y,z)=>{const i=id(x,y,z);mat[i]=part[i]=shp[i]=0};
+// 上面の高さh(床から, 0.5刻み)にハーフブロックを置く
+const top=(x,h,z,m,p)=>{const y=Math.ceil(h);set(x,y,z,m,p,h%1?1:2)};
+const rad=(R,t)=>{t=Math.abs(t);if(t>Math.PI/2)t=Math.PI-t;const d=t*36/Math.PI,i=Math.min(17,d|0),f=d-i;
+  // 滑らかに補間
+  const a=R[Math.abs(i-1)],b=R[i],c=R[i+1],e=R[i+2>18?36-i-2:i+2];
+  return b+.5*f*(c-a+f*(2*a-5*b+4*c-e+f*(3*(b-c)+e-a)))};
+const curve=R=>{const a=[];for(let k=0;k<240;k++){const t=k*Math.PI/120-Math.PI,r=rad(R,t);a.push([r*Math.cos(t),r*Math.sin(t)])}return a};
+const near=(C,x,z)=>{let b=1e9,k=0,u=0;const n=C.length;
+  for(let i=0;i<n;i++){const p=C[i],q=C[(i+1)%n],ex=q[0]-p[0],ez=q[1]-p[1];let v=((x-p[0])*ex+(z-p[1])*ez)/(ex*ex+ez*ez);v=v<0?0:v>1?1:v;
+    const dx=x-p[0]-v*ex,dz=z-p[1]-v*ez,d=dx*dx+dz*dz;if(d<b){b=d;k=i;u=v}}
+  return[Math.sqrt(b),k,u]};
+const CO=curve(RO),CI=curve(RI),CM=curve(RO.map((r,i)=>(r+RI[i])/2));
+const len=[0];CM.forEach((p,i)=>{const q=CM[(i+1)%240];len.push(len[i]+Math.hypot(q[0]-p[0],q[1]-p[1]))});
+const PER=len[240], N=60, BAY=PER/N;
+const at=(x,z)=>{const[,k,u]=near(CM,x,z);return len[k]+u*(len[k+1]-len[k])};
+const hash=(x,z)=>{let h=(x*374761393+z*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+const FRONT=-3.3, DECK=27.3;
+const ridge=s=>23-2*(s/25)**2;
+const dip=s=>s<2?0:s<20.5?3.6*(.25+.75*(s-2)/18.5):3.6*(25-s)/4.5;
+const info={area:0,seats:0,corner:0};
+// 外階段: 踊り場の中心(m)と下る向き
+const ST=[];for(const[x,z]of[[77,34],[77,-34],[-77,34],[-77,-34],[22,95],[-22,95],[22,-95],[-22,-95]]){
+  const a=at(x,z),b=at(x*(Math.abs(z)>90?1.1:1),z*(Math.abs(z)>90?1:1.1));let d=b-a;d-=Math.round(d/PER)*PER;ST.push([a,Math.sign(d)])}
+const rel=(l,a)=>{let d=l-a;return d-Math.round(d/PER)*PER};
+const cells=[];
+for(let x=X0+1;x<X0+NX-1;x++)for(let z=Z0+1;z<Z0+NZ-1;z++){
+  const cx=x+.5,cz=z;                       // 幅68は偶数、長さ105は奇数
+  if(Math.hypot(cx/84,cz/102)>1.25)continue;
+  const t=Math.atan2(cz,cx),r=Math.hypot(cx,cz),dI=near(CI,cx,cz)[0]*(r>rad(RI,t)?1:-1),dO=near(CO,cx,cz)[0]*(r>rad(RO,t)?1:-1);
+  const s=dI<0?dI:dO>0?25+dO:25*dI/(dI-dO), l=at(cx,cz), f=l/BAY, b=Math.round(f), e=(f-b)*BAY; // e=柱通りからの距離
+  cells.push([x,z,cx,cz,s,l,b,e]);
+}
+for(const[x,z,cx,cz,s,l,b,e]of cells){
+  const ax=Math.abs(cx),az=Math.abs(cz),end=Math.abs(cz)/95>Math.abs(cx)/77,line=Math.abs(e)<.5,edge=Math.abs(e)<=.72;
+  // ---- ピッチ
+  if(s<FRONT){
+    if(ax<=37&&az<=55){
+      let m=Math.floor((cx+37)/6)&1?1:2;
+      const on=(u,v)=>Math.abs(u-v)<.5, d=Math.hypot(cx,cz), g=52-az;
+      const X=ax-.5;
+      if(ax<34&&az<=52){ if(x===-34||x===33||az===52||z===0||Math.abs(d-9.15)<.5||d<.8||
+        (X===20&&g<=16)||(g===16&&X<=20)||(X===9&&g<=5)||(g===5&&X<=9)||(g===11&&X===0)||
+        (g>16&&Math.abs(Math.hypot(cx,g-11)-9.15)<.5)||Math.abs(Math.hypot(ax-33.5,g)-1.2)<.45)m=3; }
+      set(x,0,z,m,1);
+    } else set(x,0,z,4,2);
+    continue;
+  }
+  if(s<DECK)info.area++;
+  if(s<DECK)set(x,0,z,5,3);
+  // ---- 四隅の通路(選手・車両の入口)
+  const gate=ax>30&&az>42&&Math.abs(ax/77.4-az/95.5)<.045&&s<23;
+  // ---- 下段 12列 (床から1.5〜7.0)
+  if(s<9){
+    const i=Math.min(11,Math.floor((s-FRONT)*12/(9-FRONT))),h=1.5+.5*i;
+    const o=.12+.55*Math.max(0,1-ax/42),col=line?7:!end?8:hash(x,z)<o?10:9;
+    if(!line)info.seats+=2;
+    top(x,h,z,col,6);const y=Math.ceil(h);
+    if(y-1>0)set(x,y-1,z,5,6);
+    if(i===0)for(let k=1;k<y;k++)set(x,k,z,5,6);
+    if(line&&s>5&&s<6.4)for(let k=1;k<y-1;k++)set(x,k,z,5,4);
+    if(gate)for(let k=1;k<=4;k++)if(has(x,k,z)){const c=mat[id(x,k,z)];if(col!==7&&shp[id(x,k,z)]&&k===y)info.seats-=2;clr(x,k,z)}
+  }
+  // ---- 2階デッキ 床から7m
+  if(s>=9&&s<DECK){
+    set(x,7,z,6,5);
+    if(edge&&s>=9.5&&s<10.5||edge&&s>=25.2&&s<26.2)for(let k=1;k<7;k++)set(x,k,z,5,4);
+    if(s>=20.5&&s<21.5&&!gate&&!((Math.abs(cx)<7)&&az>80))for(let k=1;k<7;k++)set(x,k,z,5,4);
+    if(s>=DECK-1)set(x,8,z,14,5,3);
+  }
+  // ---- 上段 11列 (床から10.5〜15.5)
+  const west=cx<0&&az<34;
+  if(s>=9.6&&s<22.6){
+    const vis=cz>0&&ax<8;
+    let i=Math.floor(s-9.6);
+    if(west&&i>=6){
+      // メイン側: 6列+個室2層
+      if(i===6){for(let k=13;k<=17;k++)set(x,k,z,k===13||k===15?5:17,8)}
+      else if(i<12){set(x,13,z,6,8);if(i<11)set(x,17,z,6,8);if(i===11||az>33)for(let k=14;k<=17;k++)set(x,k,z,5,8)}
+      if(i===12){set(x,13,z,6,8);set(x,14,z,14,8,3)}
+    } else {
+      const h=10.5+.5*Math.min(i,10),rear=i>=11,y=Math.ceil(h);
+      const o=.12+.5*Math.max(0,1-ax/42),col=line||rear?7:!end?8:hash(x,z)<o?10:9;
+      if(vis&&i>=5&&!rear)top(x,h,z,7,7);else{if(!line&&!rear)info.seats+=2;top(x,h,z,col,7)}
+      set(x,y-1,z,5,7);
+      if(i===0){set(x,y-2,z,5,7)}
+      if(i===12)set(x,y+1,z,14,7,3);
+      // 柱通りの斜め梁
+      if(line&&i>3)for(let k=y-2;k>=Math.max(8,y-4);k--)set(x,k,z,5,10);
+    }
+    if(vis&&i===6){ // 大型ビジョン 13.4×8.35m → 13×8
+      if(x>=-7&&x<=5)for(let k=11;k<=18;k++)set(x,k,z,16,12);
+    }
+  }
+  // デッキ上の柱: 前列と後列(屋根まで)
+  if(edge&&s>=14.2&&s<15.2)for(let k=8;k<20&&!has(x,k,z);k++)set(x,k,z,5,10);
+  const fold=Math.abs(((l/BAY+.5)%1)-.5)*2; // 0=柱通り(谷) 1=尾根
+  const hr=s=>Math.round(ridge(s)-dip(s)*(1-fold));
+  if(edge&&s>=20.4&&s<21.4){for(let k=8;k<hr(s);k++)if(!has(x,k,z)||part[id(x,k,z)]===7)set(x,k,z,5,10)}
+}
+// ---- 2階コンコースから上段への階段(2m幅・0.5m刻み) 20か所
+const up=[];for(let k=0;k<N;k+=3)up.push(k);
+for(const[x,z,cx,cz,s,l]of cells){
+  if(s<9||s>=11.7)continue;
+  for(const k of up){let d=rel(l,(k+.5)*BAY);if(d<-3.5||d>=5)continue;
+    if(cx<0&&Math.abs(cz)<34&&false)continue;
+    const h=Math.min(11,7.5+.5*Math.floor(d+3.5));
+    for(let y=8;y<=13;y++){const i=id(x,y,z);if([8,9,10].includes(mat[i])&&shp[i])info.seats-=2;clr(x,y,z)}
+    if(s<9.6)break;
+    top(x,h,z,7,7);if(Math.ceil(h)-1>7)set(x,Math.ceil(h)-1,z,5,7);
+    break}
+}
+// ---- 屋根
+const RH=new Map;
+for(const[x,z,cx,cz,s,l]of cells)if(s>=0&&s<25){
+  const fold=Math.abs(((l/BAY+.5)%1)-.5)*2;RH.set(x*1000+z,Math.round(ridge(s)-dip(s)*(1-fold)))}
+for(const[x,z,cx,cz,s,l]of cells){const h=RH.get(x*1000+z);if(h===undefined)continue;
+  const south=cz>60&&Math.abs(cx)<43&&s>=2&&s<21;
+  const m=s<2?11:s>=24?5:south?12:6;
+  let lo=h;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=RH.get((x+a)*1000+z+b);if(q!==undefined&&q<lo-1)lo=q+1}
+  for(let y=lo;y<=h;y++)set(x,y,z,m,9);
+  dep[(z-Z0)*NX+x-X0]=Math.max(0,Math.round((ridge(s)-h)*10));
+}
+// ---- 照明: 屋根の内側の縁
+for(const[x,z,cx,cz,s,l]of cells)if(s>=.6&&s<1.6){const e=Math.abs(rel(l,Math.round(l/BAY)*BAY));if(e<1.1&&Math.abs(cz)<62)set(x,24,z,15,12)}
+// ---- V字ブレース: デッキ(柱通り±)から屋根の先端(尾根)へ
+const pos=(l,s)=>{l=((l%PER)+PER)%PER;let k=0;while(len[k+1]<l)k++;const u=(l-len[k])/(len[k+1]-len[k]),lp=(C)=>[C[k][0]+u*(C[(k+1)%240][0]-C[k][0]),C[k][1]+u*(C[(k+1)%240][1]-C[k][1])];
+  const a=lp(CI),b=lp(CO),w=s/25;return[a[0]+w*(b[0]-a[0]),a[1]+w*(b[1]-a[1])]};
+for(let k=0;k<N;k++)for(const d of[-1,1]){
+  for(let y=8;y<=20;y++){const w=(y-8)/12,[px,pz]=pos((k+d*.5*w)*BAY+d*.6*(1-w),25-.6*w),x=Math.floor(px),z=Math.round(pz);if(!has(x,y,z))set(x,y,z,13,10,3)}
+}
+// ---- 外階段 8か所 (幅4m, 高さ7m)
+for(const[x,z,cx,cz,s,l]of cells)if(s>=DECK&&s<DECK+4.2){
+  for(const[a,dir]of ST){const d=rel(l,a)*dir;if(d<-3||d>=15.5)continue;
+    const h=d<2?7:7-.5*Math.floor(d-2+1);if(h<=0)break;
+    info.area++;
+    if(d<2){set(x,7,z,6,11);if(d<-2&&s>DECK+3.2)for(let k=1;k<7;k++)set(x,k,z,5,11)}
+    else{top(x,h,z,7,11);const y=Math.ceil(h);for(let k=Math.max(1,y-2);k<y;k++)set(x,k,z,5,11)}
+    if(s>=DECK+3.2||d<-2)set(x,Math.ceil(h)+1,z,14,11,3);
+    break}
+}
+for(const[x,z,cx,cz,s,l]of cells)if(s>=DECK-1&&s<DECK)for(const[a,dir]of ST){const d=rel(l,a)*dir;if(d>=-2&&d<2)clr(x,8,z)}
+// ---- ゴール 7.32×2.44 → 内のり8×2
+for(const zz of[-52,52]){for(const x of[-5,4])for(let y=1;y<=3;y++)set(x,y,zz,18,12,3);for(let x=-4;x<=3;x++)set(x,3,zz,18,12,3)}
+// ---- ベンチ(メイン=西)
+for(const c of[-13,13])for(let z=c-5;z<=c+5;z++){set(-42,1,z,7,12,1);set(-43,1,z,17,12);set(-43,2,z,17,12);set(-42,3,z,17,12)}
+// ---- 看板(東の外壁) とエレベーター(北)
+for(const[x,z,cx,cz,s]of cells){ if(cx>0&&Math.abs(cz)<=8&&s>=22.6&&s<23.6)for(let y=13;y<=14;y++)set(x,y,z,19,12) }
+{const z0=-Math.ceil(95.4+DECK-25);for(let x=8;x<=11;x++)for(let z=z0-3;z<=z0;z++){const w=x===8||x===11||z===z0-3||z===z0;for(let y=1;y<=11;y++)if(w&&!(x===9||x===10)||w&&z===z0-3&&y>2||w&&z===z0&&(y<8||y>9))set(x,y,z,17,12);if(w||1)set(x,11,z,11,12)}
+ for(let x=9;x<=10;x++)clr(x,8,z0+0)}
+let c1=1e9;for(const[x,z,cx,cz,s]of cells)if(s>=FRONT){c1=Math.min(c1,Math.hypot(Math.abs(cx)-34,Math.abs(cz)-52.5))}
+info.corner=c1;
+let x1=0,z1=0,y1=0;for(const c of cells)for(let y=0;y<NY;y++)if(has(c[0],y,c[1])&&c[4]>0){x1=Math.max(x1,Math.abs(c[2])+.5);z1=Math.max(z1,Math.abs(c[3])+.5);y1=Math.max(y1,y)}
+info.size=[x1*2,z1*2,y1];
+return{dep,mat,shp,part,M,P,X0,Z0,NX,NY,NZ,id,info,BAY,PER,N};
+})();
