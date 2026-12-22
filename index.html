@@ -61,7 +61,7 @@ nav{display:flex;gap:20px;overflow-x:auto;background:#15191c;padding:0 max(16px,
 </style>
 <section id="mat" class="band"><h2>必要なブロック</h2><p>石を中心に選びました。完成済みのピッチは最初から外してあります。ブロック名を押すと、集めた数を二人で記録できます。</p>
 <div class="row" id="chips"></div><p><b id="sum" class="dot"></b></p><ul id="list"></ul>
-<h3>サバイバルで集める元素材</h3><p class="sub">選んだ場所の分。端数は切り上げ。石系のハーフブロックは石切台かクラフト（1個→2枚）で計算。</p><ul id="raw"></ul></section>
+<h3>サバイバルで集める元素材</h3><p class="sub">選んだ場所の分。端数は切り上げ。ハーフブロックは1個から2枚で計算。</p><ul id="raw"></ul></section>
 
 <style>#pl{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;margin-top:16px}@media(max-width:860px){#pl{grid-template-columns:minmax(0,1fr)}}
 #c2{display:block;width:100%;height:min(68vh,620px);background:light-dark(#dfe6e8,#0c1012);touch-action:none;cursor:crosshair}
@@ -78,7 +78,7 @@ nav{display:flex;gap:20px;overflow-x:auto;background:#15191c;padding:0 max(16px,
 <div class="xyz"><label for="ox">X<input id="ox" type="number" value="0"></label><label for="oy">Y<input id="oy" type="number" value="64"></label><label for="oz">Z<input id="oz" type="number" value="0"></label></div></div></div></section>
 
 <style>#moji{background:#15191c;color:#fff}#moji h3{margin-top:24px}#moji svg{display:block;width:100%;height:auto;margin-top:8px}#moji .sub{color:#c3cbcd}</style>
-<section id="moji" class="band"><h2>椅子の文字</h2><p>ピッチから見た並びです。緑の文字に、1ブロックの白い縁を付けます。緑と白は羊毛です。羊毛にはハーフブロックがないので、普通のブロックのまま1つ置きます。奇数の列はまわりの椅子より0.5高くなり、次の列と同じ高さにそろいます。文字と縁にかかる通路も同じ色で埋めます。</p><h3>メインスタンド：KANA</h3><div id="gm"></div><h3>バックスタンド：NANO</h3><div id="gb"></div><p class="sub">下の数字はセンターラインからの距離（ブロック）。0がセンターライン上です。左の数字は座席の列で、1が一番ピッチ側。スタンドはゆるく曲がっているので、同じ列の椅子をたどって置いてください。</p></section>
+<section id="moji" class="band"><h2>椅子の文字</h2><p>ピッチから見た並びです。緑の文字に、1ブロックの白い縁を付けます。緑と白は羊毛、黄色はコンクリートで、どれもハーフブロック（Java版26.3、統合版26.50から）。文字と縁にかかる通路も同じ色で埋めます。</p><h3>メインスタンド：KANA</h3><div id="gm"></div><h3>バックスタンド：NANO</h3><div id="gb"></div><p class="sub">下の数字はセンターラインからの距離（ブロック）。0がセンターライン上です。左の数字は座席の列で、1が一番ピッチ側。スタンドはゆるく曲がっているので、同じ列の椅子をたどって置いてください。</p></section>
 
 <style>#step{background:light-dark(#ffe000,#4a4200)}#steps{padding:0;margin:20px 0 0;list-style:none}#steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:2px solid var(--ink)}#steps p{grid-column:1/-1;margin:0}#steps b{font:400 20px "DotGothic16",monospace}</style>
 <section id="step" class="band"><h2>作る順番</h2><p>真ん中から外へ、下から上へ。左右はほぼ対称なので、4分の1を作って写すと早いです。</p><ol id="steps"></ol></section>
@@ -92,8 +92,8 @@ td:last-child{font-size:14px}.k{display:inline-block;padding:0 8px;background:#1
 <h3 style="margin-top:28px">実物と違うところ</h3><ul><li>実物のピッチは真北から約11.6度傾いています。作りやすいように真っすぐにしました。</li><li>1階の部屋割り（更衣室・会議室・駐車場）、2階の売店とトイレは、図面がないので入れていません。中は空けてあります。</li><li>四隅は平均した形です。上段への階段、照明、個室、エレベーターの位置と数は目安です。</li><li>白線は実物より太い1ブロック、座席は1ブロック2席、階段は0.5m刻みです。</li><li>実物の椅子はメインとバックがこげ茶、ゴール裏が黒とオレンジです。ここでは全席を黄色にして、下段に文字を入れました。</li></ul>
 <h3>参考にした資料</h3><ul id="src"></ul></section>
 <footer class="band">個人が作った非公式の設計図です。Mojang、Microsoft、千葉市、フクダ電子、ジェフユナイテッドとは関係ありません。屋根の輪郭：© OpenStreetMap contributors (ODbL)。</footer>
-<script src="model.js?v=4"></script>
-<script src="config.js?v=4"></script>
+<script src="model.js?v=5"></script>
+<script src="config.js?v=5"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -123,8 +123,9 @@ const mats=()=>{const t=tot(),n=t.reduce((a,b)=>a+b,0);
  const g=s=>M.reduce((a,m,i)=>a+(m&&m[0]===s?t[i]:0),0),c=Math.ceil,dye={};let sand=0,grav=0;
  for(const k of['白色','緑色','黒色','空色']){const n=c(g(k+'のコンクリート')/8);dye[k]=n;sand+=n*4;grav+=n*4}
  for(const k of['白色','薄灰色']){const n=c(g(k+'のステンドグラス')/8);dye[k]=(dye[k]||0)+n;sand+=n*8}
+ {const n=c(g('黄色のコンクリートのハーフブロック')/16);dye['黄色']=n;sand+=n*4;grav+=n*4}
  const one=g('石')+c(g('石のハーフブロック')/2)+g('石レンガ')+g('石レンガの塀'),two=g('滑らかな石');
- const raw=[['丸石',one+two],['石炭（石を焼く分）',c((one+two*2)/8)],['砂',sand],['砂利',grav],...Object.entries(dye).map(([k,v])=>[k+'の染料',v]),['竹（9本で竹ブロック1個）',c(g('竹の板材のハーフブロック')/4)*9],['草ブロック（シルクタッチで採取）',g('草ブロック')],['苔ブロック',g('苔ブロック')],['緑色の羊毛（羊を緑に染めて刈る）',g('緑色の羊毛')],['白色の羊毛',g('白色の羊毛')],['鉄インゴット',c(g('鉄格子')/16)*6],['グロウストーンダスト',g('グロウストーン')*4],['シラカバの原木',c(c(g('シラカバのフェンス')/3)*5/4)]];
+ const raw=[['丸石',one+two],['石炭（石を焼く分）',c((one+two*2)/8)],['砂',sand],['砂利',grav],...Object.entries(dye).map(([k,v])=>[k+'の染料',v]),['草ブロック（シルクタッチで採取）',g('草ブロック')],['苔ブロック',g('苔ブロック')],['緑色の羊毛（羊を緑に染めて刈る）',c(g('緑色の羊毛のハーフブロック')/2)],['白色の羊毛',c(g('白色の羊毛のハーフブロック')/2)],['鉄インゴット',c(g('鉄格子')/16)*6],['グロウストーンダスト',g('グロウストーン')*4],['シラカバの原木',c(c(g('シラカバのフェンス')/3)*5/4)]];
  $('raw').innerHTML=raw.filter(r=>r[1]).map(r=>`<li><span>${r[0]}</span><span>${fmt(r[1])}</span></li>`).join('')};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='cAll')on=new Set(on.size===ALL.length?[]:ALL);else{const p=+b.dataset.p;on.has(p)?on.delete(p):on.add(p)}const f=b.dataset.p;chips();mats();($('chips').querySelector(f?`[data-p="${f}"]`:'#cAll')).focus()};
 function stock(){for(let i=1;i<M.length;i++){const e=$('kt'+i);if(!e)continue;const n=K[i]||0,a=need[i]||cnt[1][i];e.textContent=n?`集めた ${fmt(n)} / 全体 ${fmt(a)}${n>=a?'　そろった！':''}`:'まだ集めていません';$('kb'+i).style.width=Math.min(100,n/a*100)+'%';const k=$('k'+i);if(document.activeElement!==k)k.value=n}}
@@ -164,7 +165,7 @@ chips();mats();board();setTimeout(sync,0);
 const how=[[1,'完成済み。この設計図は芝74×111、線の内側68×105が前提です。敷いた大きさが違うときは、スタンドを始める前に合わせてください。'],[2,'芝の外からスタンド最前列まで。バック中央は約15m、四隅は約8mの幅。'],[3,'外周の形がここで決まります。設計図の0段目どおりに。サバイバルなら後回しでも大丈夫。'],[4,'デッキを支える柱は60本ずつ3列。四隅は選手や車が通る入口として空けます。'],[6,'最前列は床から1.5m。1列ごとに0.5mずつ、12列で7mまで上げます。'],[5,'床から7mに一周ぐるっと。外側に鉄格子の手すり。'],[10,'先に柱だけ立てて、V字のブレースは屋根ができてから。柱通り1か所につき2本、屋根の先へ開くように伸ばします。'],[7,'床から10.5mで始めて15.5mまで。メイン（西）の中央だけ6列です。'],[8,'メインの上段うしろ。ガラスの部屋を2層。'],[9,'山と谷を60回くり返す折れ板。先に山の線、次に柱の上の谷の線、最後に間を埋めます。南のゴール裏だけ光を通すガラス。'],[11,'8か所。どれも角に向かって下ります。'],[12,'大型ビジョンは南のゴール裏上段に13×8。最後に照明、ゴール、ベンチ、看板。']];
 $('steps').innerHTML=how.map(h=>`<li><h3>${P[h[0]]}</h3><b>${fmt(partSum(h[0]))}個</b><p>${h[1]}</p></li>`).join('');
 // ---- 椅子の文字
-const moji=(w,l,r)=>{let h='';const W=59,x0=5;for(let i=11;i>=0;i--){const y=11-i;for(let u=-26;u<=26;u++)h+=`<rect x="${x0+u+26}" y="${y}" width=".92" height=".92" fill="${['#d9bd4a','#546d1c','#fff'][D.letter(w,u,i)]}"/>`;if(i%2===0)h+=`<text x="4.3" y="${y+.85}" text-anchor="end">${i+1}</text>`}
+const moji=(w,l,r)=>{let h='';const W=59,x0=5;for(let i=11;i>=0;i--){const y=11-i;for(let u=-26;u<=26;u++)h+=`<rect x="${x0+u+26}" y="${y}" width=".92" height=".92" fill="${['#f1b31c','#546d1c','#fff'][D.letter(w,u,i)]}"/>`;if(i%2===0)h+=`<text x="4.3" y="${y+.85}" text-anchor="end">${i+1}</text>`}
  for(const u of[-20,-10,0,10,20])h+=`<path d="M${x0+u+26.46} 12v.6" stroke="#fff" stroke-width=".15"/><text x="${x0+u+26.46}" y="14.6" text-anchor="middle">${Math.abs(u)}</text>`;
  return`<svg viewBox="0 0 ${W} 17.4" role="img" aria-label="${w==='main'?'KANA':'NANO'}の椅子の並び" font-size="2" fill="#fff"><g>${h}</g><text x="${x0}" y="16.9">← ${l}</text><text x="${x0+53}" y="16.9" text-anchor="end">${r} →</text></svg>`};
 $('gm').innerHTML=moji('main','南','北');$('gb').innerHTML=moji('back','北','南');
