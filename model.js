@@ -9,7 +9,8 @@ const M=[null,
  ['竹の板材のハーフブロック','#d9bd4a'],['磨かれたブラックストーンのハーフブロック','#38343e'],['アカシアのハーフブロック','#c4682f'],
  ['石レンガ','#6b6a6b'],['白色のステンドグラス','#dfeef2'],['石レンガの塀','#8a898a'],['鉄格子','#74797a'],
  ['シーランタン','#d5efe6'],['黒色のコンクリート','#14161b'],['薄灰色のステンドグラス','#9fb1b5'],['シラカバのフェンス','#efe3b4'],
- ['空色のコンクリート','#2f93cc'],['安山岩','#87888a']];
+ ['空色のコンクリート','#2f93cc'],['安山岩','#87888a'],
+ ['ダークプリズマリンのハーフブロック','#33604c'],['クォーツのハーフブロック','#ece7de']];
 const P=[null,'ピッチ','ピッチ周り','1階の床','1階の柱と壁','2階デッキ','下段スタンド','上段スタンド','メインの個室','屋根','柱とブレース','外階段','設備'];
 const mat=new Uint8Array(NX*NY*NZ), shp=new Uint8Array(NX*NY*NZ), part=new Uint8Array(NX*NY*NZ);
 const dep=new Uint8Array(NX*NZ); // 屋根の谷の深さ(3D表示の陰影用)
@@ -75,7 +76,9 @@ const FONT={K:`###....###
 for(const k in FONT)FONT[k]=FONT[k].split('\n');
 const WORD={main:'KANA',back:'NANO'};
 // u: ピッチから見た左右(-24〜24), i: 列-1
-const letter=(w,u,i)=>{const a=u+24;if(a<0||a>48||i<1||i>10||a%13>9)return false;return FONT[WORD[w][a/13|0]][10-i][a%13]==='#'};
+const ink=(w,u,i)=>{const a=u+24;if(a<0||a>48||i<1||i>10||a%13>9)return false;return FONT[WORD[w][a/13|0]][10-i][a%13]==='#'};
+// 1=文字(緑) 2=まわり1ブロックの縁(白) 0=地の色
+const letter=(w,u,i)=>{if(ink(w,u,i))return 1;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(ink(w,u+a,i+b))return 2;return 0};
 const ridge=s=>23-2*(s/25)**2;
 const dip=s=>s<2?0:s<20.5?3.6*(.25+.75*(s-2)/18.5):3.6*(25-s)/4.5;
 const info={area:0,seats:0,corner:0};
@@ -113,7 +116,7 @@ for(const[x,z,cx,cz,s,l,b,e]of cells){
   // ---- 下段 12列 (床から1.5〜7.0)
   if(s<9){
     const i=Math.min(11,Math.floor((s-FRONT)*12/(9-FRONT))),h=1.5+.5*i;
-    const col=!end&&letter(cx<0?'main':'back',cx<0?-z:z,i)?9:line?7:8;
+    const col=(!end&&[0,21,22][letter(cx<0?'main':'back',cx<0?-z:z,i)])||(line?7:8);
     if(!line)info.seats+=2;
     top(x,h,z,col,6);const y=Math.ceil(h);
     if(y-1>0)set(x,y-1,z,5,6);
