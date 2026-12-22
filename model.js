@@ -6,7 +6,7 @@ const X0=-86,Z0=-104,NX=172,NY=27,NZ=209;
 const M=[null,
  ['草ブロック','#6fa046'],['苔ブロック','#597a2c'],['白色のコンクリート','#e6eaeb'],['緑色のコンクリート','#4f6430'],
  ['石','#828282'],['滑らかな石','#a6a6a6'],['石のハーフブロック','#949494'],
- ['ダークオークのハーフブロック','#4b3119'],['磨かれたブラックストーンのハーフブロック','#38343e'],['アカシアのハーフブロック','#c4682f'],
+ ['竹の板材のハーフブロック','#d9bd4a'],['磨かれたブラックストーンのハーフブロック','#38343e'],['アカシアのハーフブロック','#c4682f'],
  ['石レンガ','#6b6a6b'],['白色のステンドグラス','#dfeef2'],['石レンガの塀','#8a898a'],['鉄格子','#74797a'],
  ['シーランタン','#d5efe6'],['黒色のコンクリート','#14161b'],['薄灰色のステンドグラス','#9fb1b5'],['シラカバのフェンス','#efe3b4'],
  ['空色のコンクリート','#2f93cc'],['安山岩','#87888a']];
@@ -34,6 +34,48 @@ const PER=len[240], N=60, BAY=PER/N;
 const at=(x,z)=>{const[,k,u]=near(CM,x,z);return len[k]+u*(len[k+1]-len[k])};
 const hash=(x,z)=>{let h=(x*374761393+z*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const FRONT=-3.3, DECK=27.3;
+// ---- 下段の椅子の文字。ピッチから見て左から右。1文字10×10、間3、合計幅49。2〜11列目に入る
+const FONT={K:`###....###
+###...###.
+###..###..
+###.###...
+######....
+######....
+###.###...
+###..###..
+###...###.
+###....###`,A:`...####...
+..######..
+.###..###.
+###....###
+###....###
+##########
+##########
+###....###
+###....###
+###....###`,N:`###....###
+####...###
+#####..###
+######.###
+###.######
+###..#####
+###...####
+###....###
+###....###
+###....###`,O:`..######..
+.########.
+###....###
+###....###
+###....###
+###....###
+###....###
+###....###
+.########.
+..######..`};
+for(const k in FONT)FONT[k]=FONT[k].split('\n');
+const WORD={main:'KANA',back:'NANO'};
+// u: ピッチから見た左右(-24〜24), i: 列-1
+const letter=(w,u,i)=>{const a=u+24;if(a<0||a>48||i<1||i>10||a%13>9)return false;return FONT[WORD[w][a/13|0]][10-i][a%13]==='#'};
 const ridge=s=>23-2*(s/25)**2;
 const dip=s=>s<2?0:s<20.5?3.6*(.25+.75*(s-2)/18.5):3.6*(25-s)/4.5;
 const info={area:0,seats:0,corner:0};
@@ -71,7 +113,7 @@ for(const[x,z,cx,cz,s,l,b,e]of cells){
   // ---- 下段 12列 (床から1.5〜7.0)
   if(s<9){
     const i=Math.min(11,Math.floor((s-FRONT)*12/(9-FRONT))),h=1.5+.5*i;
-    const o=.12+.55*Math.max(0,1-ax/42),col=line?7:!end?8:hash(x,z)<o?10:9;
+    const col=!end&&letter(cx<0?'main':'back',cx<0?-z:z,i)?9:line?7:8;
     if(!line)info.seats+=2;
     top(x,h,z,col,6);const y=Math.ceil(h);
     if(y-1>0)set(x,y-1,z,5,6);
@@ -98,7 +140,7 @@ for(const[x,z,cx,cz,s,l,b,e]of cells){
       if(i===12){set(x,13,z,6,8);set(x,14,z,14,8,3)}
     } else {
       const h=10.5+.5*Math.min(i,10),rear=i>=11,y=Math.ceil(h);
-      const o=.12+.5*Math.max(0,1-ax/42),col=line||rear?7:!end?8:hash(x,z)<o?10:9;
+      const col=line||rear?7:8;
       if(vis&&i>=5&&!rear)top(x,h,z,7,7);else{if(!line&&!rear)info.seats+=2;top(x,h,z,col,7)}
       set(x,y-1,z,5,7);
       if(i===0){set(x,y-2,z,5,7)}
@@ -170,5 +212,5 @@ let c1=1e9;for(const[x,z,cx,cz,s]of cells)if(s>=FRONT){c1=Math.min(c1,Math.hypot
 info.corner=c1;
 let x1=0,z1=0,y1=0;for(const c of cells)for(let y=0;y<NY;y++)if(has(c[0],y,c[1])&&c[4]>0){x1=Math.max(x1,Math.abs(c[2])+.5);z1=Math.max(z1,Math.abs(c[3])+.5);y1=Math.max(y1,y)}
 info.size=[x1*2,z1*2,y1];
-return{dep,mat,shp,part,M,P,X0,Z0,NX,NY,NZ,id,info,BAY,PER,N};
+return{letter,dep,mat,shp,part,M,P,X0,Z0,NX,NY,NZ,id,info,BAY,PER,N};
 })();
