@@ -8,9 +8,9 @@ const M=[null,
  ['石','#828282'],['滑らかな石','#a6a6a6'],['石のハーフブロック','#949494'],
  ['竹の板材のハーフブロック','#d9bd4a'],['磨かれたブラックストーンのハーフブロック','#38343e'],['アカシアのハーフブロック','#c4682f'],
  ['石レンガ','#6b6a6b'],['白色のステンドグラス','#dfeef2'],['石レンガの塀','#8a898a'],['鉄格子','#74797a'],
- ['シーランタン','#d5efe6'],['黒色のコンクリート','#14161b'],['薄灰色のステンドグラス','#9fb1b5'],['シラカバのフェンス','#efe3b4'],
+ ['グロウストーン','#f0c878'],['黒色のコンクリート','#14161b'],['薄灰色のステンドグラス','#9fb1b5'],['シラカバのフェンス','#efe3b4'],
  ['空色のコンクリート','#2f93cc'],['安山岩','#87888a'],
- ['ダークプリズマリンのハーフブロック','#33604c'],['クォーツのハーフブロック','#ece7de']];
+ ['緑色の羊毛','#546d1c'],['白色の羊毛','#eaeded']];
 const P=[null,'ピッチ','ピッチ周り','1階の床','1階の柱と壁','2階デッキ','下段スタンド','上段スタンド','メインの個室','屋根','柱とブレース','外階段','設備'];
 const mat=new Uint8Array(NX*NY*NZ), shp=new Uint8Array(NX*NY*NZ), part=new Uint8Array(NX*NY*NZ);
 const dep=new Uint8Array(NX*NZ); // 屋根の谷の深さ(3D表示の陰影用)
@@ -118,7 +118,8 @@ for(const[x,z,cx,cz,s,l,b,e]of cells){
     const i=Math.min(11,Math.floor((s-FRONT)*12/(9-FRONT))),h=1.5+.5*i;
     const col=(!end&&[0,21,22][letter(cx<0?'main':'back',cx<0?-z:z,i)])||(line?7:8);
     if(!line)info.seats+=2;
-    top(x,h,z,col,6);const y=Math.ceil(h);
+    const y=Math.ceil(h);if(col>20)set(x,y,z,col,6);else top(x,h,z,col,6); // 羊毛は普通のブロックなので2列ずつ同じ高さ
+   
     if(y-1>0)set(x,y-1,z,5,6);
     if(i===0)for(let k=1;k<y;k++)set(x,k,z,5,6);
     if(line&&s>5&&s<6.4)for(let k=1;k<y-1;k++)set(x,k,z,5,4);
