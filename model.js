@@ -10,8 +10,8 @@ const M=[null,
  ['石レンガ','#6b6a6b'],['白色のステンドグラス','#dfeef2'],['石レンガの塀','#8a898a'],['鉄格子','#74797a'],
  ['グロウストーン','#f0c878'],['黒色のコンクリート','#14161b'],['薄灰色のステンドグラス','#9fb1b5'],['シラカバのフェンス','#efe3b4'],
  ['空色のコンクリート','#2f93cc'],['安山岩','#87888a'],
- ['緑色の羊毛のハーフブロック','#546d1c'],['白色の羊毛のハーフブロック','#eaeded']];
-const P=[null,'ピッチ','ピッチ周り','1階の床','1階の柱と壁','2階デッキ','下段スタンド','上段スタンド','メインの個室','屋根','柱とブレース','外階段','設備'];
+ ['緑色の羊毛のハーフブロック','#546d1c'],['白色の羊毛のハーフブロック','#eaeded'],['樽','#7a5a34'],['トウヒのハーフブロック','#73553a']];
+const P=[null,'ピッチ','ピッチ周り','1階の床','1階の柱と壁','2階デッキ','下段スタンド','上段スタンド','4階の来賓室など','屋根','柱とブレース','外階段','設備','1階の部屋','2階の売店とトイレ'];
 const mat=new Uint8Array(NX*NY*NZ), shp=new Uint8Array(NX*NY*NZ), part=new Uint8Array(NX*NY*NZ);
 const dep=new Uint8Array(NX*NZ); // 屋根の谷の深さ(3D表示の陰影用)
 const id=(x,y,z)=>((z-Z0)*NX+(x-X0))*NY+y;
@@ -132,15 +132,15 @@ for(const[x,z,cx,cz,s,l,b,e]of cells){
     if(s>=DECK-1)set(x,8,z,14,5,3);
   }
   // ---- 上段 11列 (床から10.5〜15.5)
-  const west=cx<0&&az<34;
-  if(s>=9.6&&s<22.6){
+  const west=cx<0&&az<52;
+  if(s>=9.6&&s<(west?23.6:22.6)){
     const vis=cz>0&&ax<8;
     let i=Math.floor(s-9.6);
     if(west&&i>=6){
-      // メイン側: 6列+個室2層
-      if(i===6){for(let k=13;k<=17;k++)set(x,k,z,k===13||k===15?5:17,8)}
-      else if(i<12){set(x,13,z,6,8);if(i<11)set(x,17,z,6,8);if(i===11||az>33)for(let k=14;k<=17;k++)set(x,k,z,5,8)}
-      if(i===12){set(x,13,z,6,8);set(x,14,z,14,8,3)}
+      // メイン側: 6列の後ろが4階(ガラス張りの部屋)
+      info.f4=(info.f4||0)+1;
+      if(i===6){for(let k=13;k<=17;k++)set(x,k,z,k===13?5:k===17?6:17,8)}
+      else{set(x,13,z,6,8);set(x,17,z,6,8);if(i===13||az>50.5)for(let k=14;k<=16;k++)set(x,k,z,5,8)}
     } else {
       const h=10.5+.5*Math.min(i,10),rear=i>=11,y=Math.ceil(h);
       const col=line||rear?7:8;
@@ -203,6 +203,60 @@ for(const[x,z,cx,cz,s,l]of cells)if(s>=DECK&&s<DECK+4.2){
     break}
 }
 for(const[x,z,cx,cz,s,l]of cells)if(s>=DECK-1&&s<DECK)for(const[a,dir]of ST){const d=rel(l,a)*dir;if(d>=-2&&d<2)clr(x,8,z)}
+// ---- 部屋。名前と広さは市と公園の資料、置き場所は推定。帯(sの範囲)と、壁ぎわの位置で区切る
+const ROOMS=[];
+const room=(n,f,side,u0,u1,s0,s1,kind,src)=>ROOMS.push({n,f,side,u0,u1,s0,s1,kind,src,area:0,sx:0,sz:0});
+const row=(f,side,u,s0,s1,a)=>{for(const[n,w,kind,src]of a){if(n)room(n,f,side,u,u+w,s0,s1,kind,src);u+=w}};
+row(1,'W',-52,6,13,[['ウォームアップ室1',12,'turf'],['更衣室1',8,'lock','20人'],['更衣室2',12,'lock','40人'],['シャワー室1',6,'shower','10人'],['監督室1',5,'meet'],['更衣室3',9,'lock','30人'],['審判員室',6,'meet'],['更衣室5',9,'lock','30人'],['監督室2',5,'meet'],['シャワー室2',6,'shower','10人'],['更衣室4',10,'lock','30人'],['更衣室6',8,'lock','20人'],['ウォームアップ室2',8,'turf']]);
+row(1,'W',-52,15,20.5,[['会議室1',13,'meet','70㎡・36人'],['会議室2',15,'meet','84㎡・45人'],['会議室3',15,'meet','84㎡・45人'],['玄関',5,'hall'],['応接室',6,'sofa','13人'],['記者会見室',25,'press','136㎡・100人'],['運営本部室',18,'meet','80人'],['倉庫',7,'store']]);
+row(1,'N',-38,15,20.5,[['多目的室',14,'meet'],['管理事務室',16,'meet']]);
+row(1,'S',-38,15,20.5,[['カメラマン控室',15,'meet','45人'],['記者控室',15,'meet']]);
+room('券売所1',1,'E',-14,-8,16,20.5,'hall');room('券売所2',1,'E',8,14,16,20.5,'hall');
+for(const d of['W','E','N','S']){const t=d<'O'&&d!=='E'||d==='S'?22:28,q=d==='W'||d==='E'?28:22;
+  room('トイレ',2,d,-q-5,-q+5,15.4,20.4,'wc');room('トイレ',2,d,q-5,q+5,15.4,20.4,'wc');
+  room('グッズ売店',2,d,-12,-3,15.4,20.4,'shop');room('飲食売店',2,d,3,12,15.4,20.4,'shop')}
+row(4,'W',-31,16.6,22.6,[['放送室1',9,'desk'],['放送室2',9,'desk'],['来賓室',26,'vip','80人'],['パントリー',5,'store'],['来賓用トイレ',6,'wc']]);
+const BASE={1:0,2:7,4:13},TOP={1:7,2:12,4:17};
+for(const[x,z,cx,cz,s]of cells){if(s<6||s>=23)continue;
+  const ax=Math.abs(cx),az=Math.abs(cz),side=az/95>ax/77?(cz<0?'N':'S'):cx<0?'W':'E',u=side==='W'||side==='E'?z:x;
+  if(ax>30&&az>42&&Math.abs(ax/77.4-az/95.5)<.05)continue;
+  for(const r of ROOMS){if(r.side!==side||u<r.u0||u>r.u1||s<r.s0||s>=r.s1)continue;
+    const y0=BASE[r.f],yt=TOP[r.f],pt=r.f===1?13:r.f===2?14:8,put=(k,m,sh=0)=>{if(!has(x,y0+k,z))set(x,y0+k,z,m,pt,sh)};
+    const d=s-r.s0,D=r.s1-s,mid=Math.round((r.u0+r.u1)/2),v=u-r.u0,V=r.u1-u,inner=r.f===1&&r.s0===6; // inner=ピッチ側の部屋。扉は廊下側
+    const doorWall=inner?D<=1:d<1,backWall=inner?d<1:false,side2=v===0||V===0;
+    if(r.u0!==u||v===0){r.area++;r.sx+=cx;r.sz+=cz}
+    if(r.f===4){ if(side2){for(let k=1;k<4;k++)if(k===3||Math.floor(d)!==3)put(k,11)} else furnish(); continue}
+    if(doorWall||backWall||side2||r.f===2&&D<=1){
+      const open=doorWall&&(r.kind==='shop'?!side2:r.kind==='hall'?Math.abs(u-mid)<2:u===mid)&&!side2;
+      for(let k=1;k<yt-y0;k++){if(r.f===2&&k>3)break;if(open&&k<=2&&!(r.kind==='shop'&&k===1))continue;put(k,11)}
+    } else furnish();
+    if(r.f===2)put(4,7,1);
+    function furnish(){
+      const a=Math.floor(d),q=Math.floor(D);
+      if(r.f!==2&&v%5===2&&(a===3))set(x,yt,z,15,pt);
+      if(r.kind==='turf')set(x,y0,z,4,pt);
+      else if(r.kind==='lock'){if(a===1||v===1||V===1){if(u!==mid){put(1,23);put(2,23)}}else if(a===3||a===4&&false)put(1,24,1)}
+      else if(r.kind==='shower'){if(v%2===0&&a>=1&&a<=3)for(let k=1;k<=2;k++)put(k,3)}
+      else if(r.kind==='meet'){const w=V>1&&v>1;if(w&&(a===2||a===(inner?4:3)))put(1,24,1)}
+      else if(r.kind==='press'){if(v>=2&&v<=3&&a>0&&q>0)put(1,24,1);else if(v>=6&&V>1&&v%2===0&&a>0&&q>0)put(1,22,1)}
+      else if(r.kind==='sofa'){if(q===0||v===1&&a>0)put(1,21,1);else if(a===2&&V>1)put(1,24,1)}
+      else if(r.kind==='store'){if(q===0||a===0&&r.f===4)for(let k=1;k<=2;k++)put(k,23)}
+      else if(r.kind==='desk'){if(a===0)put(1,24,1);else if(a===1&&v%2===0)put(1,22,1)}
+      else if(r.kind==='wc'){if(q<=2&&v%2===0)for(let k=1;k<=2;k++)put(k,3)}
+      else if(r.kind==='shop'){if(q<=1){put(1,23);put(2,23)}}
+      else if(r.kind==='vip'){if(a===0||a===1){if(v%4!==0&&V>0)put(1,21,1)}else if(a===3&&v%6>1&&v%6<5)put(1,24,1);else if(q===0&&v>4&&V>4)put(1,24,2)}
+    }
+  }
+}
+// 4階へ上がる階段(2階デッキから、北のはし) と 玄関の外扉・券売所の窓・駐車場の白線
+info.park=0;
+for(const[x,z,cx,cz,s,l]of cells){
+  if(cx<0&&s>=20.8&&s<22.6&&cz>=-50&&cz<=-40&&part[id(x,9,z)]!==10){const h=7.5+.5*(z+51);for(let y=8;y<=13;y++)clr(x,y,z);top(x,h,z,7,8);const y=Math.ceil(h);if(y>8)set(x,y-1,z,5,8)}
+  if(s>=20.5&&s<21.5){if(cx<0&&Math.abs(z+6.5)<1.6)for(let k=1;k<=3;k++)clr(x,k,z);
+    if(cx>0&&(Math.abs(Math.abs(z)-11)<2))clr(x,2,z)}
+  if(s>=10.5&&s<15.5&&(cx>0?Math.abs(cz)<52:0)){const c=z+51;if(c%3===0&&!has(x,1,z)){set(x,0,z,3,13);if(s<11.5&&c>0)info.park++}}
+}
+for(const r of ROOMS){r.cx=r.sx/r.area;r.cz=r.sz/r.area;delete r.sx;delete r.sz}
 // ---- ゴール 7.32×2.44 → 内のり8×2
 for(const zz of[-52,52]){for(const x of[-5,4])for(let y=1;y<=3;y++)set(x,y,zz,18,12,3);for(let x=-4;x<=3;x++)set(x,3,zz,18,12,3)}
 // ---- ベンチ(メイン=西)
@@ -215,5 +269,5 @@ let c1=1e9;for(const[x,z,cx,cz,s]of cells)if(s>=FRONT){c1=Math.min(c1,Math.hypot
 info.corner=c1;
 let x1=0,z1=0,y1=0;for(const c of cells)for(let y=0;y<NY;y++)if(has(c[0],y,c[1])&&c[4]>0){x1=Math.max(x1,Math.abs(c[2])+.5);z1=Math.max(z1,Math.abs(c[3])+.5);y1=Math.max(y1,y)}
 info.size=[x1*2,z1*2,y1];
-return{letter,dep,mat,shp,part,M,P,X0,Z0,NX,NY,NZ,id,info,BAY,PER,N};
+return{ROOMS,letter,dep,mat,shp,part,M,P,X0,Z0,NX,NY,NZ,id,info,BAY,PER,N};
 })();
