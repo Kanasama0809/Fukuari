@@ -111,8 +111,6 @@ for(const[x,z,cx,cz,s,l,b,e]of cells){
   }
   if(s<DECK)info.area++;
   if(s<DECK)set(x,0,z,5,3);
-  // ---- 四隅の通路(選手・車両の入口)
-  const gate=ax>30&&az>42&&Math.abs(ax/77.4-az/95.5)<.045&&s<23;
   // ---- 下段 12列 (床から1.5〜7.0)
   if(s<9){
     const i=Math.min(11,Math.floor((s-FRONT)*12/(9-FRONT))),h=1.5+.5*i;
@@ -122,13 +120,12 @@ for(const[x,z,cx,cz,s,l,b,e]of cells){
     if(y-1>0)set(x,y-1,z,5,6);
     if(i===0)for(let k=1;k<y;k++)set(x,k,z,5,6);
     if(line&&s>5&&s<6.4)for(let k=1;k<y-1;k++)set(x,k,z,5,4);
-    if(gate)for(let k=1;k<=4;k++)if(has(x,k,z)){const c=mat[id(x,k,z)];if(col!==7&&shp[id(x,k,z)]&&k===y)info.seats-=2;clr(x,k,z)}
   }
   // ---- 2階デッキ 床から7m
   if(s>=9&&s<DECK){
     set(x,7,z,6,5);
     if(edge&&s>=9.5&&s<10.5||edge&&s>=25.2&&s<26.2)for(let k=1;k<7;k++)set(x,k,z,5,4);
-    if(s>=20.5&&s<21.5&&!gate&&!((Math.abs(cx)<7)&&az>80))for(let k=1;k<7;k++)set(x,k,z,5,4);
+    if(s>=20.5&&s<21.5&&!((Math.abs(cx)<7)&&az>80))for(let k=1;k<7;k++)set(x,k,z,5,4);
     if(s>=DECK-1)set(x,8,z,14,5,3);
   }
   // ---- 上段 11列 (床から10.5〜15.5)
@@ -173,6 +170,21 @@ for(const[x,z,cx,cz,s,l]of cells){
     top(x,h,z,7,7);if(Math.ceil(h)-1>7)set(x,Math.ceil(h)-1,z,5,7);
     break}
 }
+// ---- 四隅の搬入口(選手・車両): 下段スタンドを幅6でまるごと切り、両側は壁、奥は2階デッキの下を通って外へ
+let sp=[0,0],sb=9;for(let k=0;k<240;k++){const p=CI[k],q=CI[(k+1)%240];if(p[0]>20&&p[1]>20){const w=Math.abs(Math.abs(q[0]-p[0])-Math.abs(q[1]-p[1]));if(w<sb){sb=w;sp=[(p[0]+q[0])/2,(p[1]+q[1])/2]}}}
+function slot(cx,cz){const a=Math.abs(cx)-sp[0],b=Math.abs(cz)-sp[1];return a+b<-14?99:Math.abs(a-b)/Math.SQRT2}
+for(const[x,z,cx,cz,s]of cells){const v=slot(cx,cz);if(s<FRONT||s>=DECK||v>=4.3)continue;
+  if(s<9){const y=Math.ceil(1.5+.5*Math.min(11,Math.floor((s-FRONT)*12/(9-FRONT))));
+    for(let k=1;k<=y+1;k++){if(v<4.3&&mat[id(x,k,z)]===8)info.seats-=2;clr(x,k,z)}
+    if(v>=3){for(let k=1;k<=y;k++)set(x,k,z,5,6);if(v<4)set(x,y+1,z,14,6,3)}
+  }else{
+    for(let k=1;k<=6;k++)clr(x,k,z);
+    if(v>=3&&s<21.5&&!(s>=13&&s<15))for(let k=1;k<=6;k++)set(x,k,z,5,4);
+    if(v>=3&&s>=13&&s<15)for(let k=4;k<=6;k++)set(x,k,z,5,4);
+    if(v<4&&s<10&&!has(x,8,z))set(x,8,z,14,5,3);
+  }
+}
+info.slot=sp;
 // ---- 屋根
 const RH=new Map;
 for(const[x,z,cx,cz,s,l]of cells)if(s>=0&&s<25){
@@ -219,7 +231,7 @@ row(4,'W',-31,16.6,22.6,[['放送室1',9,'desk'],['放送室2',9,'desk'],['来�
 const BASE={1:0,2:7,4:13},TOP={1:7,2:12,4:17};
 for(const[x,z,cx,cz,s]of cells){if(s<6||s>=23)continue;
   const ax=Math.abs(cx),az=Math.abs(cz),side=az/95>ax/77?(cz<0?'N':'S'):cx<0?'W':'E',u=side==='W'||side==='E'?z:x;
-  if(ax>30&&az>42&&Math.abs(ax/77.4-az/95.5)<.05)continue;
+  if(slot(cx,cz)<4.3)continue;
   for(const r of ROOMS){if(r.side!==side||u<r.u0||u>r.u1||s<r.s0||s>=r.s1)continue;
     const y0=BASE[r.f],yt=TOP[r.f],pt=r.f===1?13:r.f===2?14:8,put=(k,m,sh=0)=>{if(!has(x,y0+k,z))set(x,y0+k,z,m,pt,sh)};
     const d=s-r.s0,D=r.s1-s,mid=Math.round((r.u0+r.u1)/2),v=u-r.u0,V=r.u1-u,inner=r.f===1&&r.s0===6; // inner=ピッチ側の部屋。扉は廊下側
